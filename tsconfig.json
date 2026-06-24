@@ -17,14 +17,13 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["jest", "node"] 
+    "types": ["node", "@react-three/fiber"]
   },
   "include": [
-    "next-env.d.ts", 
-    "**/*.ts", 
-    "**/*.tsx", 
-    ".next/types/**/*.ts", 
-    "jest.config.ts" 
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

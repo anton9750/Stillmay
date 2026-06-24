@@ -1,36 +1,41 @@
 'use client';
-import { useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useRef, useEffect } from 'react';
+import { useThree, useFrame } from '@react-three/fiber';
 import { useKeyboard } from '@/store/useKeyboard';
-import { Vector3, Mesh } from 'three';
+import * as THREE from 'three';
 
 export const Player = () => {
-  // Fixed: useRef now accepts 'null' as the initial value
-  const mesh = useRef<Mesh>(null);
-  const velocity = new Vector3(0, 0, 0);
-  
-  useFrame((state, delta) => {
-    const { forward, backward, left, right } = useKeyboard.getState();
+  const { scene } = useThree();
+  const meshRef = useRef<THREE.Mesh | null>(null);
+  const velocity = new THREE.Vector3(0, 0, 0);
+
+  useEffect(() => {
+    // Manually create the Three.js objects
+    const geometry = new THREE.CapsuleGeometry(0.5, 1, 4, 8);
+    const material = new THREE.MeshStandardMaterial({ color: "royalblue" });
+    const mesh = new THREE.Mesh(geometry, material);
     
-    // Safety check: ensure mesh.current exists before accessing position
-    if (!mesh.current) return;
+    meshRef.current = mesh;
+    scene.add(mesh);
 
-    // Movement logic
-    if (forward) velocity.z = -2;
-    else if (backward) velocity.z = 2;
-    else velocity.z = 0;
+    // Cleanup when component unmounts
+    return () => {
+      scene.remove(mesh);
+      geometry.dispose();
+      material.dispose();
+    };
+  }, [scene]);
 
-    if (left) velocity.x = -2;
-    else if (right) velocity.x = 2;
-    else velocity.x = 0;
+  useFrame((_, delta) => {
+    if (!meshRef.current) return;
 
-    mesh.current.position.addScaledVector(velocity, delta);
+    const { forward, backward, left, right } = useKeyboard.getState();
+
+    velocity.z = forward ? -5 : backward ? 5 : 0;
+    velocity.x = left ? -5 : right ? 5 : 0;
+
+    meshRef.current.position.addScaledVector(velocity, delta);
   });
 
-  return (
-    <mesh ref={mesh}>
-      <capsuleGeometry args={[0.5, 1, 4, 8]} />
-      <meshStandardMaterial color="royalblue" />
-    </mesh>
-  );
+  return null;
 };
